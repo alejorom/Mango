@@ -1,6 +1,6 @@
 # Tasks
 
-Seguimiento de implementación: los incrementos AuthAPI (1.1, 1.2 y 2.1–2.5), ProductAPI (3.1–3.5), CouponAPI (4.1–4.5) y OrderAPI (5.1–5.7) están verificados. El incremento actual autorizado se limita a las tareas 6.1–6.5 (EMailAPI). Aplicar D1-D7 de `design.md`; no ejecutar SQL Server, migraciones, concurrencia ni suites del hardening. Cada incremento incluye su documentación y verificación antes del siguiente.
+Seguimiento de implementación: los incrementos AuthAPI (1.1, 1.2 y 2.1–2.5), ProductAPI (3.1–3.5), CouponAPI (4.1–4.5), OrderAPI (5.1–5.7) y EMailAPI (6.1–6.5) están verificados. Esta continuación autorizada se limita al cierre de 7.5 (RewardAPI); 7.1–7.4 permanecen completadas. Aplicar D1-D7 de `design.md`; no ejecutar SQL Server, migraciones, concurrencia ni suites del hardening. Cada incremento incluye su documentación y verificación antes del siguiente.
 
 Orden acordado: AuthAPI → ProductAPI → CouponAPI → OrderAPI → EMailAPI → RewardAPI. AuthAPI es prioritario por la criticidad de autenticación, JWT, Identity y roles; las demás suites se ejecutan independientemente mediante JWT sintéticos locales cuando corresponda, sin depender de AuthAPI. Respetar los endpoints públicos existentes, especialmente ambas consultas GET del catálogo sin JWT.
 
@@ -67,11 +67,13 @@ Evidencia del incremento EMailAPI (2026-11-18): rama feature/establish-api-test-
 
 ## 7. RewardAPI — persistencia y límites actuales (R, AC1-AC6)
 
-- [ ] 7.1 Crear Mango.Services.RewardAPI.Tests y referencia única en solución; verificar net11.0, paquetes, referencia exclusiva a Reward y Debug/Release, sin agregar endpoints.
-- [ ] 7.2 Añadir Unit del contrato Newtonsoft de RewardsMessage; verificar OrderId, UserId y RewardsActivity con datos sintéticos sin invocar el consumidor.
-- [ ] 7.3 Añadir integración de UpdateRewards con almacenamiento aislado; verificar campos, fecha acotada y persistencia de eventos separados sin compartir estado entre casos, sin declarar idempotencia.
-- [ ] 7.4 Inyectar falla de persistencia con interceptor; verificar que no se crea fila y caracterizar la excepción actualmente absorbida, documentando que no garantiza ack seguro ni reintento.
-- [ ] 7.5 Documentar matriz R con símbolos de código por ausencia de baseline y límites de evidencia en README local; ejecutar categorías y proyecto sin filtro con casos descubiertos, cero fallos/skips y sin Azure/SQL.
+- [x] 7.1 Crear Mango.Services.RewardAPI.Tests y referencia única en solución; verificar net11.0, paquetes, referencia exclusiva a Reward y Debug/Release, sin agregar endpoints.
+- [x] 7.2 Añadir Unit del contrato Newtonsoft de RewardsMessage; verificar OrderId, UserId y RewardsActivity con datos sintéticos sin invocar el consumidor.
+- [x] 7.3 Añadir integración de UpdateRewards con almacenamiento aislado; verificar campos, fecha acotada y persistencia de eventos separados sin compartir estado entre casos, sin declarar idempotencia.
+- [x] 7.4 Inyectar falla de persistencia con interceptor; verificar que no se crea fila y caracterizar la excepción actualmente absorbida, documentando que no garantiza ack seguro ni reintento.
+- [x] 7.5 Documentar matriz R con símbolos de código por ausencia de baseline y límites de evidencia en README local; ejecutar categorías y proyecto sin filtro con casos descubiertos, cero fallos/skips y sin Azure/SQL.
+
+Cierre de 7.5 RewardAPI (2026-11-18): completada la matriz R y evidencia en Mango.Services.RewardAPI.Tests/README.md, con trazabilidad por símbolos del código ante ausencia de baseline canónico. Se inspeccionaron los TRX existentes del incremento: reward-unit.trx 1/1, reward-integration.trx 4/4, reward-all.trx 5/5 y reward-repeat.trx 5/5; todos con cero fallos/omisiones y resultados individuales Passed. No se ejecutaron nuevas pruebas ni restore en esta continuación. Se conservan también reward-contract-unit.trx, reward-persistence.trx y reward-persistence-failure.trx en TestResults/RewardAPI, ignorados por Git. Documentados excepción absorbida sin fila, ausencia de evidencia de idempotencia/deduplicación/reentrega y límites de ack/reintentos/entrega Azure, startup y SQL. OpenSpec estricto y whitespace correctos; hashes SHA256 confirman que los seis archivos de código/proyecto RewardAPI.Tests y Mango.sln no cambiaron durante este cierre. Solo se actualizan README y seguimiento; se preservan íntegramente las tareas/assertions y archivos de 7.1–7.4 y demás cambios locales. Sin consumidores reales, infraestructura externa, cambios productivos, otras APIs, specs canónicas ni hardening. 7.5 completada; 8.1–8.4 pendientes. Sin commits, push, merge, sync ni archive.
 
 ## 8. Verificación conjunta de las seis bases
 
