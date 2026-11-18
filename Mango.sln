@@ -39,6 +39,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Mango.Services.CouponAPI.Te
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Mango.Services.OrderAPI.Tests", "Mango.Services.OrderAPI.Tests\Mango.Services.OrderAPI.Tests.csproj", "{05434E20-52D5-436D-8860-4EED10BD4BE5}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Mango.Services.EMailAPI.Tests", "Mango.Services.EMailAPI.Tests\Mango.Services.EMailAPI.Tests.csproj", "{D5222C06-9A90-4C47-A74E-C632BF280C56}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -97,6 +99,10 @@ Global
 		{05434E20-52D5-436D-8860-4EED10BD4BE5}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{05434E20-52D5-436D-8860-4EED10BD4BE5}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{05434E20-52D5-436D-8860-4EED10BD4BE5}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D5222C06-9A90-4C47-A74E-C632BF280C56}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D5222C06-9A90-4C47-A74E-C632BF280C56}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D5222C06-9A90-4C47-A74E-C632BF280C56}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D5222C06-9A90-4C47-A74E-C632BF280C56}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

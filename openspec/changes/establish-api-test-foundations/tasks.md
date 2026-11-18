@@ -1,6 +1,6 @@
 # Tasks
 
-Seguimiento de implementación: los incrementos AuthAPI (1.1, 1.2 y 2.1–2.5), ProductAPI (3.1–3.5) y CouponAPI (4.1–4.5) están verificados. El incremento actual autorizado se limita a las tareas 5.1–5.7 (OrderAPI). Aplicar D1-D7 de `design.md`; no ejecutar SQL Server, migraciones, concurrencia ni suites del hardening. Cada incremento incluye su documentación y verificación antes del siguiente.
+Seguimiento de implementación: los incrementos AuthAPI (1.1, 1.2 y 2.1–2.5), ProductAPI (3.1–3.5), CouponAPI (4.1–4.5) y OrderAPI (5.1–5.7) están verificados. El incremento actual autorizado se limita a las tareas 6.1–6.5 (EMailAPI). Aplicar D1-D7 de `design.md`; no ejecutar SQL Server, migraciones, concurrencia ni suites del hardening. Cada incremento incluye su documentación y verificación antes del siguiente.
 
 Orden acordado: AuthAPI → ProductAPI → CouponAPI → OrderAPI → EMailAPI → RewardAPI. AuthAPI es prioritario por la criticidad de autenticación, JWT, Identity y roles; las demás suites se ejecutan independientemente mediante JWT sintéticos locales cuando corresponda, sin depender de AuthAPI. Respetar los endpoints públicos existentes, especialmente ambas consultas GET del catálogo sin JWT.
 
@@ -57,11 +57,13 @@ Evidencia del incremento OrderAPI (2026-11-18): rama feature/establish-api-test-
 
 ## 6. EMailAPI — procesamiento y registro (E, AC1-AC6)
 
-- [ ] 6.1 Crear Mango.Services.EMailAPI.Tests y entrada única en solución; verificar nombres con casing EMail, net11.0, paquetes y referencia a su API, sin inventar controladores HTTP.
-- [ ] 6.2 Añadir Unit de contratos Newtonsoft para CartDto, email de registro y RewardsMessage con payloads sintéticos; verificar campos deserializados, sin atribuir ejecución a callbacks privados del broker.
-- [ ] 6.3 Añadir integración directa de EmailService con opciones InMemory compartidas por fixture; verificar notificaciones cart/registro/orden, productos nulos omitidos y aviso parcial, destinatario, contenido, cantidad y timestamp de EmailLogger.
-- [ ] 6.4 Inyectar fallo de SaveChanges mediante interceptor de pruebas en las opciones; verificar logging y propagación de excepción, sin afirmar cobertura del ack/reintento de Service Bus.
-- [ ] 6.5 Documentar matriz E, literal de aviso divergente, ausencia de endpoints/SMTP y límites de transporte en README local; ejecutar categorías y suite sin filtro con casos descubiertos, cero fallos/skips y sin construir consumidores reales.
+- [x] 6.1 Crear Mango.Services.EMailAPI.Tests y entrada única en solución; verificar nombres con casing EMail, net11.0, paquetes y referencia a su API, sin inventar controladores HTTP.
+- [x] 6.2 Añadir Unit de contratos Newtonsoft para CartDto, email de registro y RewardsMessage con payloads sintéticos; verificar campos deserializados, sin atribuir ejecución a callbacks privados del broker.
+- [x] 6.3 Añadir integración directa de EmailService con opciones InMemory compartidas por fixture; verificar notificaciones cart/registro/orden, productos nulos omitidos y aviso parcial, destinatario, contenido, cantidad y timestamp de EmailLogger.
+- [x] 6.4 Inyectar fallo de SaveChanges mediante interceptor de pruebas en las opciones; verificar logging y propagación de excepción, sin afirmar cobertura del ack/reintento de Service Bus.
+- [x] 6.5 Documentar matriz E, literal de aviso divergente, ausencia de endpoints/SMTP y límites de transporte en README local; ejecutar categorías y suite sin filtro con casos descubiertos, cero fallos/skips y sin construir consumidores reales.
+
+Evidencia del incremento EMailAPI (2026-11-18): rama feature/establish-api-test-foundations, árbol inicialmente limpio y commit OrderAPI.Tests feb3f806090eb62c4119f55aa3dedcae356c0c36 verificados. SDK 11.0.100; restore exclusivamente desde caché local con NuGetAudit=false y compilación Release correctos. Unit 3/3, Integration 9/9, suite sin filtro 12/12 y repetición 12/12; exit code 0, cero fallos/omisiones, contadores TRX inspeccionados. Evidencia local ignorada en TestResults/EMailAPI: email-contract-unit.trx, email-notifications.trx, email-persistence-failure.trx, email-unit.trx, email-integration.trx, email-all.trx y email-repeat.trx. Matriz E, comandos, destinatarios fijos actuales, aviso divergente con contador y límites en Mango.Services.EMailAPI.Tests/README.md. Contratos Newtonsoft y EmailService reales, opciones/raíz InMemory compartidas con inspección pero únicas por caso; logging y propagación de la misma excepción verificados mediante interceptor, sin filas persistidas al fallar. Sin Program.cs, migraciones, consumidores reales, Azure/SQL/Stripe/SMTP, HTTP ni dependencia de AuthAPI. Recepción/ack/reintentos/dead-letter y startup no acreditados. OpenSpec estricto y whitespace correctos; producción, otras APIs/suites, paquetes existentes, specs canónicas y hardening intactos. Solo 6.1–6.5 completadas, con proyecto y registro único Debug/Release en solución; tareas posteriores pendientes. Sin commits, push, merge, sync ni archive.
 
 ## 7. RewardAPI — persistencia y límites actuales (R, AC1-AC6)
 
