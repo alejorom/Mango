@@ -1,6 +1,6 @@
 # Tasks
 
-Seguimiento de implementación: el incremento AuthAPI (1.1, 1.2 y 2.1–2.5) está verificado. Únicamente las tareas 3.1–3.5 (ProductAPI) están autorizadas en el incremento actual. Aplicar D1-D7 de `design.md`; no ejecutar SQL Server, migraciones, concurrencia ni suites del hardening. Cada incremento incluye su documentación y verificación antes del siguiente.
+Seguimiento de implementación: los incrementos AuthAPI (1.1, 1.2 y 2.1–2.5) y ProductAPI (3.1–3.5) están verificados. Únicamente las tareas 4.1–4.5 (CouponAPI) están autorizadas en el incremento actual. Aplicar D1-D7 de `design.md`; no ejecutar SQL Server, migraciones, concurrencia ni suites del hardening. Cada incremento incluye su documentación y verificación antes del siguiente.
 
 Orden acordado: AuthAPI → ProductAPI → CouponAPI → OrderAPI → EMailAPI → RewardAPI. AuthAPI es prioritario por la criticidad de autenticación, JWT, Identity y roles; las demás suites se ejecutan independientemente mediante JWT sintéticos locales cuando corresponda, sin depender de AuthAPI. Respetar los endpoints públicos existentes, especialmente ambas consultas GET del catálogo sin JWT.
 
@@ -35,11 +35,13 @@ Verificación actual de ProductAPI tras integrar main y completar 3.2–3.5: SDK
 
 ## 4. CouponAPI — validación y Stripe aislado (C, AC1-AC6)
 
-- [ ] 4.1 Crear Mango.Services.CouponAPI.Tests y su referencia única en solución; verificar TFM/paquetes/referencia a Coupon y Debug/Release.
-- [ ] 4.2 Añadir Unit de DTO/mapping y fake Stripe.IHttpClient con fixture serial que restaure StripeConfiguration.StripeClient en finally; verificar petición/respuesta sintética del SDK y rechazo de solicitudes inesperadas sin red.
-- [ ] 4.3 Añadir integración de lecturas lista/id/code/casing, GET/DELETE inexistentes, CRUD ADMIN con Stripe fake y fallo controlado genérico; verificar códigos 200/404/500 y estado persistido según cada caso, sin atribuir collation SQL.
-- [ ] 4.4 Añadir host HTTP con validador JWT real y tokens sintéticos propios, sin AuthAPI; verificar 401 en todos los endpoints para token ausente/firma/issuer/audience inválidos/expirado, 403 de escrituras sin ADMIN y 400 en POST/PUT inválidos; comprobar límites 0.01/0 y ausencia de efectos DB/Stripe al rechazar.
-- [ ] 4.5 Documentar matriz C, discrepancia descuento > 0 frente al mínimo anotado, serialización Stripe y comandos en README local; ejecutar Unit, Integration y suite sin filtro con casos descubiertos, cero fallos/skips y cero llamadas reales.
+- [x] 4.1 Crear Mango.Services.CouponAPI.Tests y su referencia única en solución; verificar TFM/paquetes/referencia a Coupon y Debug/Release.
+- [x] 4.2 Añadir Unit de DTO/mapping y fake Stripe.IHttpClient con fixture serial que restaure StripeConfiguration.StripeClient en finally; verificar petición/respuesta sintética del SDK y rechazo de solicitudes inesperadas sin red.
+- [x] 4.3 Añadir integración de lecturas lista/id/code/casing, GET/DELETE inexistentes, CRUD ADMIN con Stripe fake y fallo controlado genérico; verificar códigos 200/404/500 y estado persistido según cada caso, sin atribuir collation SQL.
+- [x] 4.4 Añadir host HTTP con validador JWT real y tokens sintéticos propios, sin AuthAPI; verificar 401 en todos los endpoints para token ausente/firma/issuer/audience inválidos/expirado, 403 de escrituras sin ADMIN y 400 en POST/PUT inválidos; comprobar límites 0.01/0 y ausencia de efectos DB/Stripe al rechazar.
+- [x] 4.5 Documentar matriz C, discrepancia descuento > 0 frente al mínimo anotado, serialización Stripe y comandos en README local; ejecutar Unit, Integration y suite sin filtro con casos descubiertos, cero fallos/skips y cero llamadas reales.
+
+Evidencia del incremento CouponAPI (2026-11-18): rama feature/establish-api-test-foundations y HEAD 4171987c245e4f7d97e76f280699d64e7cbb95d3 verificados con árbol inicialmente limpio; SDK 11.0.100, restore y compilación Release correctos. Unit 12/12, Integration 60/60, suite completa 72/72 y repetición 72/72, todos con cero fallos/omisiones. TRX locales ignorados por Git en TestResults/CouponAPI: coupon-unit.trx, coupon-contract.trx (11 casos iniciales de 4.3), coupon-integration.trx, coupon-all.trx y coupon-repeat.trx; comandos, matriz C y límites en Mango.Services.CouponAPI.Tests/README.md. Se usa JWT real con tokens sintéticos propios, host compuesto, InMemory único y Stripe.IHttpClient local serializado con restauración global en finally. Sin llamadas reales a Stripe/Azure, AuthAPI, SQL ni migraciones. Se documentan mínimo anotado 0.01 frente a > 0, límites SQL/startup/atomicidad y avisos heredados NU1903/compilador/runner; sin cambios de producción ni paquetes existentes. OpenSpec estricto y whitespace pasan; AuthAPI/ProductAPI y specs canónicas permanecen íntegros. Solo 4.1–4.5 se completan en este incremento; tareas posteriores pendientes y sin commits, push, merge, sync ni archive.
 
 ## 5. OrderAPI — contratos actuales y pagos simulados (O, AC1-AC6)
 
