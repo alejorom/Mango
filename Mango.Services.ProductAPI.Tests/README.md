@@ -1,4 +1,48 @@
-# Reconciliación de ProductAPI.Tests con main
+# Pruebas de ProductAPI
+
+## Continuación autorizada de foundations: 3.2–3.5
+
+Se reutiliza el único proyecto reconciliado. ProductContractTests y PriceRangeAnnotationTests conservan todas sus assertions, incluidas 0.99, 1000.01, los extremos inclusivos y los vecinos representables. Se reutilizan los 32 casos HTTP de precios/acceso existentes, sin replicarlos. Los nuevos casos completan la matriz P mediante los mismos controladores, mapping, validador JWT y base InMemory del host local.
+
+| Matriz P / tarea | Pruebas |
+|---|---|
+| 3.2: Name, Price y mapping | `ProductContractTests` (12) y `PriceRangeAnnotationTests` (28), DTO/entidad, preservación de campos y actualización sobre entidad existente |
+| 3.3: GET públicos | `PriceApiAccessTests.CatalogReadsStayPublic`, ambos GET sin Authorization; permanecen públicos |
+| 3.3: creación/actualización ADMIN | `PriceApiBoundaryTests.AcceptedPriceIsPersistedWithoutRounding`, POST/PUT con 200, lectura de respuesta/estado y filas ajenas conservadas |
+| 3.3: eliminación ADMIN | `ProductHttpContractTests.AdminDeletesExistingProductAndPreservesOtherRows`, 200, una escritura, desaparición del objetivo y conservación de filas ajenas |
+| 3.3: inexistentes | `MissingProductReturns404WithoutSaving`, GET público y PUT/DELETE ADMIN: 404, ResponseDto genérico, snapshots iguales/cero saves |
+| 3.3: fallo controlado | `PersistenceFailureReturnsGeneric500WithoutLeakingException`, POST ADMIN con interceptor EF que lanza antes de guardar: 500, mensaje genérico, sin detalle/stack trace y sin filas persistidas |
+| 3.4: 401/403 | `ProductHttpAuthorizationTests.ProtectedWriteRejectsInvalidIdentityWithoutChangingState`: firma/issuer/audience incorrectos, expirado y sin ADMIN en POST/PUT/DELETE, más DELETE anónimo; POST/PUT anónimos reutilizan `AnonymousWritesStillRequireAuthentication`. Todos exigen estado idéntico y cero saves |
+| 3.4: acceso autenticado al catálogo | `NonAdminCanReadCatalog`, token válido CUSTOMER en ambos GET con 200; controla que el token sin ADMIN sea válido |
+| 3.4: 400 sin efectos | `PriceApiBoundaryTests`, POST/PUT con Name inválido y precios exteriores, incluidos vecinos representables: ValidationProblemDetails, snapshots iguales y cero saves |
+
+El helper `ProductHttpRequests` reutiliza `ProductTestData.Token` con la configuración sintética de `LocalAdminJwt.Settings`, sin generar ni pedir tokens a AuthAPI. El host existente admite un interceptor opcional solo en el contexto del servidor; la siembra/inspección sigue separada. El caso de fallo acredita que la acción alcanzó la persistencia (un intento interceptado) y que el contenido anterior permanece intacto. No se alteran validadores ni opciones de ModelState para obtener respuestas verdes.
+
+Categorías explícitas Unit/Integration; ninguna prueba Infrastructure. Los archivos de regresión previos no se cambian, salvo la extensión aditiva del host. Comandos desde la raíz con SDK 11.0.100 y compilación Release:
+
+```powershell
+dotnet test Mango.Services.ProductAPI.Tests/Mango.Services.ProductAPI.Tests.csproj --no-restore --configuration Release --filter Category=Unit --logger 'trx;LogFileName=product-foundations-unit.trx' --results-directory Mango.Services.ProductAPI.Tests/TestResults
+dotnet test Mango.Services.ProductAPI.Tests/Mango.Services.ProductAPI.Tests.csproj --no-restore --configuration Release --filter Category=Integration --logger 'trx;LogFileName=product-foundations-integration.trx' --results-directory Mango.Services.ProductAPI.Tests/TestResults
+dotnet test Mango.Services.ProductAPI.Tests/Mango.Services.ProductAPI.Tests.csproj --no-build --no-restore --configuration Release --logger 'trx;LogFileName=product-foundations-all.trx' --results-directory Mango.Services.ProductAPI.Tests/TestResults
+dotnet test Mango.Services.ProductAPI.Tests/Mango.Services.ProductAPI.Tests.csproj --no-build --no-restore --configuration Release --logger 'trx;LogFileName=product-foundations-repeat.trx' --results-directory Mango.Services.ProductAPI.Tests/TestResults
+```
+
+Los cuatro comandos finalizaron con código 0. Se revisaron los contadores y descubrimiento de los TRX; todas las ejecuciones tienen cero fallos y cero omitidos:
+
+| Ejecución Release | Aprobados / total | TRX local en TestResults |
+|---|---:|---|
+| Category=Unit | 40 / 40 | `product-foundations-unit.trx` |
+| Category=Integration | 55 / 55 | `product-foundations-integration.trx` |
+| Proyecto sin filtro | 95 / 95 | `product-foundations-all.trx` |
+| Repetición sin filtro | 95 / 95 | `product-foundations-repeat.trx` |
+
+Los 95 casos comprenden 12 ProductContractTests, 28 PriceRangeAnnotationTests, 4 PriceApiAccessTests, 28 PriceApiBoundaryTests, 5 ProductHttpContractTests y 18 ProductHttpAuthorizationTests. Se conservan los 72 casos reconciliados y se añaden solo 23 casos pendientes. Las tareas 3.2–3.5 están verificadas para este incremento, sin reclamar finalización del resto de la iniciativa.
+
+Los resultados, bin y obj no se versionan. Paquetes disponibles mediante la restauración previa; esta continuación no modifica paquetes ni configuración NuGet. Persisten los avisos heredados NU1903 de AutoMapper, nullability productivo y del directorio temporal del runner. OpenSpec estricto de foundations/ProductAPI y git diff --check satisfactorios; las fuentes de pruebas anteriores conservan su contenido, con extensión aditiva del host para inyectar el fallo. No se modifican solución, csproj, producción, otras APIs ni hardening.
+
+Límites: host por composición sin Program.cs, Swagger, HTTPS ni startup productivo completo; InMemory no prueba SQL, esquema, transacciones, collation, traducción relacional o concurrencia. No se ejecutan migraciones, otras APIs, AuthAPI, Azure Service Bus, Stripe ni suites de hardening, y no se solicitan cuentas o secretos. La prueba 500 representa una falla EF controlada, no todas las excepciones posibles. La spec conserva un título histórico que menciona HTTP 200; el cuerpo normativo, el escenario y producción exigen 500 y son la expectativa de esta suite. No se modifica esa especificación.
+
+## Historial de reconciliación con main
 
 Un único proyecto conserva sin cambios ProductContractTests/ProductTestData del checkpoint d35db64 y la suite de regresión de precios de main (448578e, 93bec07). Se mantienen las versiones y el GUID de solución de foundations, incluida su entrada AuthAPI.Tests. La integración solo incorpora el cambio productivo ya aprobado en main; no añade comportamiento productivo.
 

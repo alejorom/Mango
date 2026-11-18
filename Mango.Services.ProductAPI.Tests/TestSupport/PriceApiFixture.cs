@@ -12,6 +12,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -40,7 +41,7 @@ internal sealed class PriceApiFixture : IAsyncDisposable
         };
     }
 
-    public static async Task<PriceApiFixture> StartAsync()
+    public static async Task<PriceApiFixture> StartAsync(IInterceptor? additionalInterceptor = null)
     {
         var database = "price-range-" + Guid.NewGuid();
         var root = new InMemoryDatabaseRoot();
@@ -55,7 +56,11 @@ internal sealed class PriceApiFixture : IAsyncDisposable
         builder.Configuration.AddInMemoryCollection(LocalAdminJwt.Settings());
         builder.Logging.ClearProviders();
         builder.WebHost.UseUrls("http://127.0.0.1:0");
-        builder.Services.AddDbContext<AppDbContext>(options => options.UseInMemoryDatabase(database, root).AddInterceptors(saves));
+        builder.Services.AddDbContext<AppDbContext>(options =>
+        {
+            options.UseInMemoryDatabase(database, root).AddInterceptors(saves);
+            if (additionalInterceptor is not null) options.AddInterceptors(additionalInterceptor);
+        });
         builder.Services.AddSingleton<IMapper>(MappingConfig.RegisterMaps().CreateMapper());
         builder.AddAppAuthetication();
         builder.Services.AddAuthorization();
